@@ -31,10 +31,10 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
 
   messages: Message[] = [];
   suggestions: string[] = [
-    '¿Qué cotizaciones tengo pendientes?',
-    '¿Cuáles vencen pronto?',
-    '¿Qué cotizaciones faltan liquidar?',
-    'Ayúdame a redactar un seguimiento'
+    '💎 ¿Cuál es la cotización más cara?',
+    '⏳ ¿Qué cotizaciones vencen pronto?',
+    '📊 Resumen y ticket promedio',
+    '✍️ Redactar un seguimiento comercial'
   ];
 
   private shouldScroll = false;
@@ -43,7 +43,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
     const userName = this.authService.getUser()?.name || 'Asesor';
     this.messages.push({
       sender: 'bot',
-      text: `¡Hola **${userName}**! 👋 Soy **EveryBot**, tu asistente inteligente en EveryWhere Travel.\n\nPuedo ayudarte a consultar tus **cotizaciones pendientes**, **vencimientos próximos** o **tareas administrativas** en tiempo real.`,
+      text: `¡Hola **${userName}**! 👋 Soy **EveryBot**, tu asistente comercial y operativo en EveryWhere Travel ✈️\n\nPuedo consultar en tiempo real tus **cotizaciones de mayor valor**, **próximos vencimientos**, **ticket promedio** o **ayudarte a redactar seguimientos comerciales** para tus clientes.`,
       time: this.getCurrentTime()
     });
   }
@@ -127,16 +127,22 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
 
+    // Código en línea `código`
+    formatted = formatted.replace(/`([^`]+)`/g, '<code class="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded text-[11px] font-mono border border-indigo-100">$1</code>');
+
     // Negritas **texto**
     formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
 
     // Cursivas *texto*
     formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
 
+    // Separadores horizontales ─── o ---
+    formatted = formatted.replace(/([─-]{3,})/g, '<hr class="my-2 border-gray-200" />');
+
     // Saltos de línea
     formatted = formatted.replace(/\n/g, '<br/>');
 
-    // Viñetas simples •
+    // Viñetas simples • y guiones
     formatted = formatted.replace(/• (.*?)(<br\/>|$)/g, '<span class="inline-block ml-2">• $1</span><br/>');
 
     return formatted;
