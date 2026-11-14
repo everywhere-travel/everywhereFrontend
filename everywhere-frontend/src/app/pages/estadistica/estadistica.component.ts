@@ -8,7 +8,7 @@ import {
   AnalyticsService,
   DashboardFilters
 } from '../../core/services/analytics.service';
-import { EChartsOption } from 'echarts';
+import type { EChartsOption } from 'echarts';
 import { SidebarComponent } from '../../shared/components/sidebar/sidebar.component';
 import { MenuConfigService, ExtendedSidebarMenuItem } from '../../core/service/menu/menu-config.service';
 
