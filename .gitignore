@@ -1,0 +1,17 @@
+# Dependencias y compilados
+node_modules/
+dist/
+.angular/
+stats-*.json
+*.log
+
+# Entornos y temporales
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/

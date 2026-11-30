@@ -4,7 +4,6 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { jwtInterceptor } from './core/interceptos/jwt.interceptor';
 import { cacheInterceptor } from './core/interceptos/cache.interceptor';
 import { provideEchartsCore } from 'ngx-echarts';
-import * as echarts from 'echarts';
 
 import { LucideAngularModule, RefreshCcw, CircleUserRound  } from 'lucide-angular';
 
@@ -20,6 +19,6 @@ export const appConfig: ApplicationConfig = {
         RefreshCcw,
         CircleUserRound
     })),
-    provideEchartsCore({ echarts })
+    provideEchartsCore({ echarts: () => import('echarts') })
   ]
 };
