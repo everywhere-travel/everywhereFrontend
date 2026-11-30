@@ -114,7 +114,7 @@ La imagen final recibe los archivos compilados y no incorpora la etapa Node de c
 
 ## 4. Prácticas ya presentes en la línea base
 
-26 rutas con carga diferida (loadComponent) que apuntan a 25 componentes distintos; detalle-cotizacion se reutiliza en dos rutas. Son `quotes/crear` y `quotes/detalle/:id`. La cifra se verificó sobre `baseline/pre-green`, contando declaraciones y destinos únicos, y sustituye la cifra de 27 del plan con autorización del usuario.
+27 rutas con carga diferida (1 con loadChildren y 26 con loadComponent) que apuntan a 26 destinos distintos; detalle-cotizacion se reutiliza en quotes/crear y quotes/detalle/:id. La cifra se verificó en `a3da0cd` y `64c69dc`, contando declaraciones y destinos únicos.
 
 | Práctica previa | Archivo | Commit histórico identificado con `git log -S` |
 |---|---|---|
