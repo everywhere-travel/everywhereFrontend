@@ -131,7 +131,7 @@ El diff de código comprende nueve archivos, incluidas exclusiones de Docker/Git
 
 ## 6. Enlaces
 
-- PR de evidencia: pendiente de creación en PR-1; se incorporará en el commit `DOC-1.1`.
+- [PR #122 de evidencia académica](https://github.com/everywhere-travel/everywhereFrontend/pull/122), creado en borrador contra `baseline/pre-green`. NO fusionar.
 - [Código antes: v1.0-pre-green](https://github.com/everywhere-travel/everywhereFrontend/tree/v1.0-pre-green).
 - [Código después: v1.1-green](https://github.com/everywhere-travel/everywhereFrontend/tree/v1.1-green).
 - [Comparación de código y evidencia](https://github.com/everywhere-travel/everywhereFrontend/compare/baseline/pre-green...feature/green-code).
