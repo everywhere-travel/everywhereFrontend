@@ -31,12 +31,29 @@ export interface RucConsultaResponse {
   mensaje?: string;
 }
 
+export interface EmpresaCoincidencia {
+  ruc: string;
+  razonSocial: string;
+  estado?: string;
+  condicion?: string;
+}
+
+export interface EmpresaBusquedaResponse {
+  resultados: EmpresaCoincidencia[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class ConsultaPeruService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.baseURL}/consultas`;
+
+  buscarRazonSocial(razonSocial: string): Observable<EmpresaBusquedaResponse> {
+    return this.http.get<EmpresaBusquedaResponse>(`${this.apiUrl}/razon-social`, {
+      params: { razonSocial }
+    });
+  }
 
   consultarDni(dni: string): Observable<DniConsultaResponse> {
     return this.http.get<DniConsultaResponse>(`${this.apiUrl}/dni/${dni}`);

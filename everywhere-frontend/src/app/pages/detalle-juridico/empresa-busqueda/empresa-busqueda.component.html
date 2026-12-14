@@ -1,0 +1,54 @@
+<section class="bg-gray-50 rounded-xl p-4 space-y-3" aria-label="Búsqueda por razón social">
+  <label for="empresa-razon-social-search" class="block text-sm font-medium text-gray-700">
+    Buscar empresa por razón social
+  </label>
+  <input id="empresa-razon-social-search" type="search" maxlength="80" [value]="query()"
+    (input)="queryChange.emit($any($event.target).value)"
+    (keydown.enter)="$event.preventDefault(); buscar.emit(false)"
+    placeholder="Escribe al menos 3 caracteres"
+    aria-describedby="empresa-search-help"
+    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-everywhere-primary">
+  <p id="empresa-search-help" class="text-sm text-gray-600">
+    Busca primero en los registros locales. La búsqueda externa puede consumir un crédito.
+    También puedes completar los datos manualmente.
+  </p>
+  <div class="flex flex-wrap gap-2">
+    <button type="button" (click)="buscar.emit(false)" [disabled]="loading() || disabled()"
+      class="min-h-11 px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-800 disabled:opacity-50">
+      Buscar registradas
+    </button>
+    <button type="button" (click)="buscar.emit(true)" [disabled]="loading() || disabled()"
+      class="min-h-11 px-4 py-2 bg-everywhere-primary text-white rounded-lg disabled:opacity-50">
+      Buscar en fuente externa
+    </button>
+  </div>
+  <div aria-live="polite" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <p class="text-sm text-gray-600">Buscando empresas…</p>
+    }
+    @if (error()) {
+      <p role="alert" class="text-sm text-red-700">{{ error() }}</p>
+    }
+    @if (searched() && resultados().length === 0) {
+      <p class="text-sm text-gray-600">No se encontraron coincidencias. Prueba otro nombre o registra los datos manualmente.</p>
+    }
+  </div>
+  @if (resultados().length > 0) {
+    <p class="text-sm font-medium text-gray-700">
+      {{ origen() === 'LOCAL' ? 'Empresas registradas' : 'Coincidencias externas (hasta 20; afina el nombre si no aparece)' }}
+    </p>
+    <ul class="max-h-72 overflow-auto space-y-2" aria-label="Coincidencias de empresas">
+      @for (empresa of resultados(); track empresa.localId ?? empresa.ruc) {
+        <li>
+          <button type="button" (click)="seleccionar.emit(empresa)" [disabled]="loading() || disabled()"
+            class="w-full min-h-11 text-left px-4 py-3 bg-white border border-gray-200 rounded-lg hover:border-everywhere-primary disabled:opacity-50">
+            <span class="block font-medium text-gray-900">{{ empresa.razonSocial }}</span>
+            <span class="block text-sm text-gray-600">RUC: {{ empresa.ruc || 'Sin RUC' }}</span>
+            <span class="block text-sm text-gray-600">{{ empresa.estado }} {{ empresa.condicion }}</span>
+            <span class="block text-sm text-everywhere-primary">{{ empresa.localId ? 'Abrir empresa registrada' : 'Seleccionar y completar por RUC' }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>
