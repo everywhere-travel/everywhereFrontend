@@ -45,7 +45,15 @@ export class SidebarComponent implements OnInit, OnChanges {
 
   onItemClick(item: SidebarMenuItem): void {
     if (item.children && item.children.length > 0) {
-      this.toggleExpanded(item.id);
+      if (this.isCollapsed) {
+        this.expandedItems.add(item.id);
+        this.toggleSidebar.emit();
+      } else {
+        this.toggleExpanded(item.id);
+      }
+    } else if (item.route) {
+      // La navegación pertenece al menú; no depende de callbacks de cada página.
+      void this.router.navigate([item.route]);
     } else {
       this.itemClick.emit(item);
     }

@@ -7,7 +7,7 @@
     [class.justify-center]="isCollapsed">
 
     <!-- Logo - siempre clickeable -->
-    <button (click)="onToggleSidebar()" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+    <button type="button" aria-label="Expandir o contraer menú" (click)="onToggleSidebar()" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
       <div
         class="bg-gradient-to-r from-everywhere-primary to-everywhere-secondary rounded-xl flex items-center justify-center"
         [class.w-10]="!isCollapsed" [class.h-10]="!isCollapsed" [class.w-8]="isCollapsed" [class.h-8]="isCollapsed">
@@ -20,7 +20,7 @@
     </button>
 
     <!-- Botón toggle adicional solo cuando expandido -->
-    <button (click)="onToggleSidebar()" *ngIf="!isCollapsed"
+    <button type="button" aria-label="Expandir o contraer menú" (click)="onToggleSidebar()" *ngIf="!isCollapsed"
       class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors">
       <i class="fas fa-chevron-left text-gray-600"></i>
     </button>
@@ -31,7 +31,9 @@
     <div class="space-y-2">
       <div *ngFor="let item of menuItems" class="relative">
         <!-- Main Menu Item -->
-        <button (click)="onItemClick(item)"
+        <button type="button" (click)="onItemClick(item)"
+          [attr.aria-label]="item.title"
+          [attr.aria-expanded]="item.children?.length ? (!isCollapsed && isExpanded(item.id)) : null"
           class="w-full text-gray-700 hover:bg-gray-50 transition-all duration-200 group relative rounded-xl"
           [class.flex]="!isCollapsed" [class.items-center]="!isCollapsed" [class.gap-3]="!isCollapsed"
           [class.px-4]="!isCollapsed" [class.py-3]="!isCollapsed" [class.text-left]="!isCollapsed"
