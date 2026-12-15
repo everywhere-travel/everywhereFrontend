@@ -1,7 +1,7 @@
 import { Component, inject, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { Subscription, distinctUntilChanged } from 'rxjs';
 import { formatEveryBotMarkdown } from './everybot-markdown';
 import { AsistenteService } from '../../../core/service/asistente/asistente.service';
 import { AuthServiceService } from '../../../core/service/auth/auth.service';
@@ -23,6 +23,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
   private asistenteService = inject(AsistenteService);
   protected authService = inject(AuthServiceService);
   private subscription = new Subscription();
+  private pendingRequest?: Subscription;
 
   @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
 
@@ -31,22 +32,34 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
   inputMessage = '';
 
   messages: Message[] = [];
-  suggestions: string[] = [
+  private readonly initialSuggestions: string[] = [
     '💎 ¿Cuál es la cotización más cara?',
     '⏳ ¿Qué cotizaciones vencen pronto?',
     '📊 Total de ventas este mes',
     '📋 ¿Cuántas cotizaciones hay este mes?'
   ];
 
+  suggestions = [...this.initialSuggestions];
+
   private shouldScroll = false;
 
   ngOnInit(): void {
-    const userName = this.authService.getUser()?.name || 'Asesor';
-    this.messages.push({
-      sender: 'bot',
-      text: `¡Hola **${userName}**! 👋 Soy **EveryBot**, tu asistente comercial y operativo en EveryWhere Travel ✈️\n\nPuedo consultar **cotizaciones, ventas, cobranzas, recibos y liquidaciones**, y contar **clientes o proveedores**, según tus permisos. Indica fechas y filtros; también puedes pedirme el SQL de lectura. No modifico registros.`,
-      time: this.getCurrentTime()
-    });
+    this.subscription.add(this.authService.currentUser$.pipe(
+      distinctUntilChanged((previous, current) => previous?.id === current?.id)
+    ).subscribe(user => {
+      this.pendingRequest?.unsubscribe();
+      this.messages = [];
+      this.suggestions = [...this.initialSuggestions];
+      this.inputMessage = '';
+      this.isLoading = false;
+      this.isOpen = false;
+      this.shouldScroll = false;
+      if (user) this.messages.push({
+        sender: 'bot',
+        text: `¡Hola **${user.name || 'Asesor'}**! Soy **EveryBot**. Puedo consultar datos comerciales según tus permisos. Pregunta por cantidades, fechas de registro, cotizaciones o ventas; puedes continuar con «¿y el último?» sin repetir el tema. Solo realizo lecturas.`,
+        time: this.getCurrentTime()
+      });
+    }));
   }
 
   ngAfterViewChecked(): void {
@@ -87,8 +100,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
     this.isLoading = true;
     this.shouldScroll = true;
 
-    this.subscription.add(
-      this.asistenteService.sendMessage(text, history).subscribe({
+    this.pendingRequest = this.asistenteService.sendMessage(text, history).subscribe({
         next: (res) => {
           this.messages.push({
             sender: 'bot',
@@ -112,8 +124,8 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
           this.isLoading = false;
           this.shouldScroll = true;
         }
-      })
-    );
+      });
+    this.subscription.add(this.pendingRequest);
   }
 
   selectSuggestion(suggestion: string): void {
