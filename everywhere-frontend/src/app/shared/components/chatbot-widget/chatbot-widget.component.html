@@ -19,7 +19,7 @@
               IA Activa
             </span>
           </div>
-          <p class="text-[11px] text-blue-100">Asistente de Cotizaciones y Tareas</p>
+          <p class="text-[11px] text-blue-100">Consultas comerciales de solo lectura</p>
         </div>
       </div>
       <button (click)="toggleChat()"
@@ -97,7 +97,7 @@
         <input type="text"
                [(ngModel)]="inputMessage"
                name="userQuestion"
-               placeholder="Pregunta sobre cotizaciones o tareas..."
+               placeholder="Pregunta sobre cotizaciones, ventas o recibos..." maxlength="2000"
                [disabled]="isLoading"
                autocomplete="off"
                class="flex-1 text-xs bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all disabled:opacity-50" />

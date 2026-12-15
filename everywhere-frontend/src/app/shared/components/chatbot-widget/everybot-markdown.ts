@@ -1,0 +1,42 @@
+function inline(text: string): string {
+  return text.split(/(`[^`]+`)/g).map(part => part.startsWith('`') && part.endsWith('`')
+    ? `<code class="bg-indigo-50 text-indigo-700 px-1 rounded font-mono">${part.slice(1, -1)}</code>`
+    : part.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>'))
+    .join('');
+}
+
+/** Render limitado: HTML de origen siempre escapado; no evalua enlaces ni HTML arbitrario. */
+export function formatEveryBotMarkdown(text: string): string {
+  if (!text) return '';
+  const blocks: string[] = [];
+  const protect = (html: string): string => `\u0000BOT${blocks.push(html) - 1}\u0000`;
+  let source = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  source = source.replace(/```(?:[a-zA-Z0-9_-]+)?\n([\s\S]*?)```/g, (_, code: string) =>
+    protect(`<pre class="max-w-full overflow-x-auto whitespace-pre-wrap break-all bg-slate-100 rounded-lg p-2 text-[11px]"><code>${code}</code></pre>`));
+  const lines = source.split('\n');
+  const result: string[] = [];
+  const cells = (line: string): string[] => line.trim().split(/(?<!\\)\|/).slice(1, -1)
+    .map(cell => cell.trim().replace(/\\\|/g, '|'));
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].trim().startsWith('|') && /^\s*\|(?:\s*:?-{3,}:?\s*\|)+\s*$/.test(lines[i + 1] ?? '')) {
+      const headers = cells(lines[i]);
+      const rows: string[][] = [];
+      let next = i + 2;
+      while (next < lines.length && lines[next].trim().startsWith('|') && lines[next].trim().endsWith('|')) {
+        const row = cells(lines[next]);
+        if (row.length !== headers.length) break;
+        rows.push(row); next++;
+      }
+      const head = headers.map(cell => `<th scope="col" class="border-b px-2 py-1 text-left">${inline(cell)}</th>`).join('');
+      const body = rows.map(row => `<tr>${row.map(cell => `<td class="border-b px-2 py-1 align-top">${inline(cell)}</td>`).join('')}</tr>`).join('');
+      result.push(protect(`<div class="max-w-full overflow-x-auto"><table class="text-[11px] border-collapse"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`));
+      i = next - 1;
+    } else {
+      result.push(lines[i]);
+    }
+  }
+  source = inline(result.join('\n'))
+    .replace(/^\s*[─-]{3,}\s*$/gm, '<hr class="my-2 border-gray-200">')
+    .replace(/\n/g, '<br/>');
+  return source.replace(/\u0000BOT(\d+)\u0000/g, (_, index: string) => blocks[Number(index)] ?? '');
+}

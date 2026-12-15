@@ -2,6 +2,7 @@ import { Component, inject, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewC
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
+import { formatEveryBotMarkdown } from './everybot-markdown';
 import { AsistenteService } from '../../../core/service/asistente/asistente.service';
 import { AuthServiceService } from '../../../core/service/auth/auth.service';
 
@@ -33,8 +34,8 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
   suggestions: string[] = [
     '💎 ¿Cuál es la cotización más cara?',
     '⏳ ¿Qué cotizaciones vencen pronto?',
-    '📊 Resumen y ticket promedio',
-    '✍️ Redactar un seguimiento comercial'
+    '📊 Total de ventas este mes',
+    '📋 ¿Cuántas cotizaciones hay este mes?'
   ];
 
   private shouldScroll = false;
@@ -43,7 +44,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
     const userName = this.authService.getUser()?.name || 'Asesor';
     this.messages.push({
       sender: 'bot',
-      text: `¡Hola **${userName}**! 👋 Soy **EveryBot**, tu asistente comercial y operativo en EveryWhere Travel ✈️\n\nPuedo consultar en tiempo real tus **cotizaciones de mayor valor**, **próximos vencimientos**, **ticket promedio** o **ayudarte a redactar seguimientos comerciales** para tus clientes.`,
+      text: `¡Hola **${userName}**! 👋 Soy **EveryBot**, tu asistente comercial y operativo en EveryWhere Travel ✈️\n\nPuedo consultar **cotizaciones, ventas, cobranzas, recibos y liquidaciones**, y contar **clientes o proveedores**, según tus permisos. Indica fechas y filtros; también puedes pedirme el SQL de lectura. No modifico registros.`,
       time: this.getCurrentTime()
     });
   }
@@ -101,10 +102,11 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
           this.shouldScroll = true;
         },
         error: (err) => {
-          console.error('Error en asistente:', err);
           this.messages.push({
             sender: 'bot',
-            text: '⚠️ Ocurrió un inconveniente al consultar con el asistente. Por favor, intenta de nuevo.',
+            text: err.status === 403 ? 'No tienes permisos para consultar esos datos.'
+              : err.status === 429 ? 'Se alcanzó el límite de consultas. Intenta de nuevo en un minuto.'
+              : '⚠️ No pude completar la consulta. Intenta de nuevo o indica módulo, fechas y filtros.',
             time: this.getCurrentTime()
           });
           this.isLoading = false;
@@ -119,33 +121,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
   }
 
   formatMarkdown(text: string): string {
-    if (!text) return '';
-    
-    // Escapar etiquetas HTML básicas para seguridad
-    let formatted = text
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-
-    // Código en línea `código`
-    formatted = formatted.replace(/`([^`]+)`/g, '<code class="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded text-[11px] font-mono border border-indigo-100">$1</code>');
-
-    // Negritas **texto**
-    formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-
-    // Cursivas *texto*
-    formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
-
-    // Separadores horizontales ─── o ---
-    formatted = formatted.replace(/([─-]{3,})/g, '<hr class="my-2 border-gray-200" />');
-
-    // Saltos de línea
-    formatted = formatted.replace(/\n/g, '<br/>');
-
-    // Viñetas simples • y guiones
-    formatted = formatted.replace(/• (.*?)(<br\/>|$)/g, '<span class="inline-block ml-2">• $1</span><br/>');
-
-    return formatted;
+    return formatEveryBotMarkdown(text);
   }
 
   private getCurrentTime(): string {
