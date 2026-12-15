@@ -73,8 +73,8 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
       return;
     }
 
-    // Historial previo acotado a ultimos 6 mensajes para optimizar payload de red y contexto Green Software
-    const history = this.messages.slice(-6).map(m => ({ sender: m.sender, text: m.text }));
+    // Historial de los últimos 12 mensajes; contexto acotado y aislado por conversación
+    const history = this.messages.slice(-12).map(m => ({ sender: m.sender, text: m.text }));
 
     // Agregar mensaje del usuario
     this.messages.push({
