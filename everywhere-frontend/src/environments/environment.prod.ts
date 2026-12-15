@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  baseURL: 'https://api.travel-l1ist.online/api/v1'
+  baseURL: 'https://api.rj45utp.com/api/v1'
 };
 
