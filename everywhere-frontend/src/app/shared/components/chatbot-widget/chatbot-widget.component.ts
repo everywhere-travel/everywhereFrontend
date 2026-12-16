@@ -28,6 +28,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
   @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
 
   isOpen = false;
+  isExpanded = false;
   isLoading = false;
   inputMessage = '';
 
@@ -53,6 +54,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
       this.inputMessage = '';
       this.isLoading = false;
       this.isOpen = false;
+      this.isExpanded = false;
       this.shouldScroll = false;
       if (user) this.messages.push({
         sender: 'bot',
@@ -75,6 +77,7 @@ export class ChatbotWidgetComponent implements OnInit, OnDestroy, AfterViewCheck
 
   toggleChat(): void {
     this.isOpen = !this.isOpen;
+    if (!this.isOpen) this.isExpanded = false;
     if (this.isOpen) {
       this.shouldScroll = true;
     }

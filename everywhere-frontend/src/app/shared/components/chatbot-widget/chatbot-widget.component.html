@@ -3,10 +3,12 @@
 
   <!-- Ventana de Chat Expandida -->
   <div *ngIf="isOpen"
-       class="mb-3 w-96 max-w-[calc(100vw-2rem)] h-[540px] max-h-[calc(100vh-6rem)] bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden transition-all duration-300 animate-in fade-in zoom-in-95">
+       class="chat-panel bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden"
+       [class.chat-panel--expanded]="isExpanded" role="dialog" aria-label="EveryBot"
+       (keydown.escape)="toggleChat()">
 
     <!-- Cabecera del Chat -->
-    <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-4 py-3 text-white flex items-center justify-between shadow-sm">
+    <div class="chat-header shrink-0 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-4 py-3 text-white flex items-center justify-between gap-2 shadow-sm">
       <div class="flex items-center space-x-3">
         <div class="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-xl shadow-inner border border-white/30">
           🤖
@@ -22,24 +24,30 @@
           <p class="text-[11px] text-blue-100">Consultas comerciales de solo lectura</p>
         </div>
       </div>
-      <button (click)="toggleChat()"
-              class="text-white/80 hover:text-white hover:bg-white/10 rounded-lg p-1.5 transition-colors focus:outline-none"
+      <div class="flex shrink-0 items-center gap-1">
+      <button type="button" (click)="isExpanded = !isExpanded" class="chat-expand chat-control text-white/80 hover:text-white hover:bg-white/10 rounded-lg"
+              [attr.aria-label]="isExpanded ? 'Restaurar tamaño del chat' : 'Ampliar chat'" [attr.aria-pressed]="isExpanded">
+        <span aria-hidden="true" class="text-2xl">{{ isExpanded ? '⤡' : '⤢' }}</span>
+      </button>
+      <button type="button" (click)="toggleChat()" aria-label="Cerrar chat"
+              class="chat-control text-white/80 hover:text-white hover:bg-white/10 rounded-lg p-1.5 transition-colors focus:outline-none"
               title="Cerrar chat">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
+      </div>
     </div>
 
     <!-- Área de Mensajes con Scroll -->
-    <div #messagesContainer class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/60">
+    <div #messagesContainer class="chat-messages flex-1 min-h-0 min-w-0 p-3 sm:p-4 overflow-y-auto overflow-x-hidden space-y-3 bg-slate-50/60">
       
       <!-- Listado de mensajes -->
-      <div *ngFor="let msg of messages"
+      <div *ngFor="let msg of messages" class="min-w-0"
            [ngClass]="{'flex justify-end': msg.sender === 'user', 'flex justify-start': msg.sender === 'bot'}">
         
-        <div class="flex items-start max-w-[85%] space-x-2"
-             [ngClass]="{'flex-row-reverse space-x-reverse': msg.sender === 'user'}">
+        <div class="chat-message-row" [class.chat-message-row--bot]="msg.sender === 'bot'"
+             [ngClass]="{'flex-row-reverse': msg.sender === 'user'}">
           
           <!-- Avatar icono -->
           <div class="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold"
@@ -49,12 +57,12 @@
           </div>
 
           <!-- Burbuja de mensaje -->
-          <div class="rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-sm transition-all"
+          <div class="chat-message-bubble min-w-0 rounded-2xl px-3 py-2.5 text-sm leading-relaxed shadow-sm"
                [ngClass]="msg.sender === 'user' 
                  ? 'bg-blue-600 text-white rounded-tr-none' 
                  : 'bg-white text-gray-800 border border-gray-100 rounded-tl-none'">
             
-            <div [innerHTML]="formatMarkdown(msg.text)"></div>
+            <div class="chat-message-content" [innerHTML]="formatMarkdown(msg.text)"></div>
             <span class="block mt-1 text-[9px] text-right"
                   [ngClass]="msg.sender === 'user' ? 'text-blue-200' : 'text-gray-400'">
               {{ msg.time }}
@@ -79,32 +87,33 @@
     </div>
 
     <!-- Chips de Preguntas Frecuentes / Sugerencias Rápidas -->
-    <div class="px-3 py-2 bg-white border-t border-gray-100">
+    <div class="chat-suggestions shrink-0 min-w-0 px-3 py-2 bg-white border-t border-gray-100">
       <p class="text-[10px] uppercase font-bold text-gray-400 mb-1.5 tracking-wider">Acciones rápidas</p>
-      <div class="flex flex-wrap gap-1.5">
+      <div class="flex gap-1.5 overflow-x-auto pb-1">
         <button *ngFor="let s of suggestions"
                 (click)="selectSuggestion(s)"
                 [disabled]="isLoading"
-                class="text-[11px] bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-gray-700 font-medium px-2.5 py-1 rounded-full border border-gray-200/80 transition-all text-left">
+                class="shrink-0 max-w-[18rem] min-h-11 text-xs bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-gray-700 font-medium px-2.5 py-1 rounded-full border border-gray-200/80 transition-all text-left">
           {{ s }}
         </button>
       </div>
     </div>
 
     <!-- Input de Texto y Botón Enviar -->
-    <div class="p-3 bg-white border-t border-gray-100">
+    <div class="chat-composer shrink-0 min-w-0 p-3 bg-white border-t border-gray-100">
       <form (ngSubmit)="sendMessage()" class="flex items-center space-x-2">
-        <input type="text"
+        <label for="everybot-question" class="sr-only">Pregunta a EveryBot</label>
+        <input id="everybot-question" type="text"
                [(ngModel)]="inputMessage"
                name="userQuestion"
                placeholder="Pregunta sobre cotizaciones, ventas o recibos..." maxlength="2000"
                [disabled]="isLoading"
                autocomplete="off"
-               class="flex-1 text-xs bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all disabled:opacity-50" />
+               class="chat-input min-w-0 flex-1 min-h-11 text-sm bg-slate-50 border border-gray-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all disabled:opacity-50" />
         
         <button type="submit"
                 [disabled]="!inputMessage.trim() || isLoading"
-                class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white p-2.5 rounded-xl shadow-md transition-all focus:outline-none flex items-center justify-center">
+                class="shrink-0 min-h-11 min-w-11 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white p-2.5 rounded-xl shadow-md transition-all focus:outline-none flex items-center justify-center">
           <svg class="w-4 h-4 transform rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
           </svg>
@@ -115,8 +124,8 @@
   </div>
 
   <!-- Botón Flotante Redondo para Abrir / Cerrar el Chat -->
-  <div class="flex justify-end">
-    <button (click)="toggleChat()"
+  <div class="chat-launcher flex justify-end" [class.chat-launcher--open]="isOpen" [class.chat-launcher--expanded]="isExpanded">
+    <button type="button" (click)="toggleChat()" [attr.aria-label]="isOpen ? 'Cerrar EveryBot' : 'Abrir EveryBot'"
             class="group relative flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none border-2 border-white/40">
       
       <!-- Icono Chat / Cerrar con animación -->

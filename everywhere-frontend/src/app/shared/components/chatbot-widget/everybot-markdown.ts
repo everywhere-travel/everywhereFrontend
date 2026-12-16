@@ -12,7 +12,7 @@ export function formatEveryBotMarkdown(text: string): string {
   const protect = (html: string): string => `\u0000BOT${blocks.push(html) - 1}\u0000`;
   let source = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   source = source.replace(/```(?:[a-zA-Z0-9_-]+)?\n([\s\S]*?)```/g, (_, code: string) =>
-    protect(`<pre class="max-w-full overflow-x-auto whitespace-pre-wrap break-all bg-slate-100 rounded-lg p-2 text-[11px]"><code>${code}</code></pre>`));
+    protect(`<pre class="block w-full min-w-0 max-w-full overflow-x-auto whitespace-pre bg-slate-100 rounded-lg p-2 text-[11px]"><code>${code}</code></pre>`));
   const lines = source.split('\n');
   const result: string[] = [];
   const cells = (line: string): string[] => line.trim().split(/(?<!\\)\|/).slice(1, -1)
@@ -27,9 +27,9 @@ export function formatEveryBotMarkdown(text: string): string {
         if (row.length !== headers.length) break;
         rows.push(row); next++;
       }
-      const head = headers.map(cell => `<th scope="col" class="border-b px-2 py-1 text-left">${inline(cell)}</th>`).join('');
-      const body = rows.map(row => `<tr>${row.map(cell => `<td class="border-b px-2 py-1 align-top">${inline(cell)}</td>`).join('')}</tr>`).join('');
-      result.push(protect(`<div class="max-w-full overflow-x-auto"><table class="text-[11px] border-collapse"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`));
+      const head = headers.map(cell => `<th scope="col" class="sticky top-0 z-10 bg-slate-100 min-w-[7rem] whitespace-nowrap border-b px-3 py-2 text-left">${inline(cell)}</th>`).join('');
+      const body = rows.map(row => `<tr>${row.map(cell => `<td class="min-w-[7rem] max-w-xs whitespace-normal break-words border-b px-3 py-2 align-top">${inline(cell)}</td>`).join('')}</tr>`).join('');
+      result.push(protect(`<div role="region" aria-label="Resultados de la consulta" tabindex="0" class="block w-full min-w-0 max-w-full max-h-[min(40dvh,22rem)] overflow-auto overscroll-contain rounded-lg border border-gray-200"><table class="w-max min-w-full text-xs border-collapse"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`));
       i = next - 1;
     } else {
       result.push(lines[i]);
